@@ -281,6 +281,28 @@ function displayCars(cars) {
 
                     </div>
 
+                    <div class="mt-3">
+                        ${
+                            car["Elérhető"]
+                            ? `
+                                <button
+                                    class="btn btn-success w-100"
+                                    onclick="reserveCar(${car.id}, '${car["Márka"]}')"
+                                >
+                                    Foglalás
+                                </button>
+                            `
+                            : `
+                                <button
+                                    class="btn btn-secondary w-100"
+                                    disabled
+                                >
+                                    Nem foglalható
+                                </button>
+                            `
+                        }
+                    </div>
+
                 </div>
 
             </div>
@@ -291,6 +313,38 @@ function displayCars(cars) {
     });
 
     carList.innerHTML = html;
+}
+
+async function reserveCar(id, marka) {
+
+    const confirmReservation = confirm(
+        `Biztosan lefoglalod ezt az autót?\n${marka}`
+    );
+
+    if (!confirmReservation) return;
+
+    try {
+
+        await fetch(`${apiUrl}/${id}`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                "Elérhető": false
+            })
+        });
+
+        alert("Foglalás sikeres!");
+
+        searchButton.click();
+
+    } catch (error) {
+
+        alert("Hiba történt a foglalás során.");
+        console.error(error);
+
+    }
 }
 
 
